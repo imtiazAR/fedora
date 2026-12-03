@@ -345,7 +345,6 @@ gsettings set org.gnome.desktop.calendar show-weekdate true
 # Sound
 gsettings set org.gnome.desktop.sound allow-volume-above-100-percent true
 
-,
 # Screenshot Shortcuts
 gsettings set org.gnome.shell.keybindings screenshot "['Print']"
 gsettings set org.gnome.shell.keybindings screenshot-window "['<Alt>s']"
