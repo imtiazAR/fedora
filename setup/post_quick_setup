@@ -83,6 +83,27 @@ EOF
 fi
 
 # --------------------------------------------------
+# Configure Fedora mirrors (Limda)
+# --------------------------------------------------
+
+echo "Configuring Limda mirror..."
+
+$SUDO mkdir -p /etc/dnf/repos.override.d
+
+$SUDO tee /etc/dnf/repos.override.d/90-limda.repo >/dev/null <<'EOF'
+[fedora]
+baseurl=https://mirror.limda.net/fedora/linux/releases/$releasever/Everything/$basearch/os/
+metalink=
+
+[updates]
+baseurl=https://mirror.limda.net/fedora/linux/updates/$releasever/Everything/$basearch/
+metalink=
+EOF
+
+echo "Limda mirror configured."
+echo
+
+# --------------------------------------------------
 # Configure DNF
 # --------------------------------------------------
 
