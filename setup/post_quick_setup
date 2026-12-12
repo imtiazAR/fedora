@@ -46,7 +46,7 @@ else
 # CHARGE_LIMIT=_,80 (charge_control_start_threshold will be skipped and charge_control_end_threshold is 80.)
 
 battery:*:*:dmi:*
- CHARGE_LIMIT=50,60
+ CHARGE_LIMIT=40,50
 EOF
 
     if $SUDO systemd-hwdb update; then
@@ -66,19 +66,40 @@ EOF
 
        
         echo
-        echo
-        cat /etc/udev/hwdb.d/61-battery-local.hwdb
-        echo
-        echo
-        echo "Current battery charge thresholds:"
-    if [[ -f "/sys/class/power_supply/$BATTERY/charge_control_start_threshold" ]]; then
-        echo "Start threshold:"
-        cat "/sys/class/power_supply/$BATTERY/charge_control_start_threshold"
-    fi
+        echo "HWDB Configuration:"
 
-    if [[ -f "/sys/class/power_supply/$BATTERY/charge_control_end_threshold" ]]; then
-        echo "End threshold:"
-        cat "/sys/class/power_supply/$BATTERY/charge_control_end_threshold"
+        if [[ -f "$HWDB_FILE" ]]; then
+            cat "$HWDB_FILE"
+        fi
+
+        echo
+    echo
+    echo "Battery Information:"
+
+    if command -v upower &>/dev/null; then
+        upower -b
+
+        BATTERY_DEVICE=$(upower -e | grep -m1 '/battery_' || true)
+
+        if [[ -n "$BATTERY_DEVICE" ]] && command -v busctl &>/dev/null; then
+            echo
+            echo "Activating Preserve Battery Health..."
+
+            if busctl call --system \
+                org.freedesktop.UPower \
+                "$BATTERY_DEVICE" \
+                org.freedesktop.UPower.Device \
+                EnableChargeThreshold b true; then
+
+                echo "Preserve Battery Health activated."
+            else
+                echo "Warning: Could not activate charge threshold."
+            fi
+        else
+            echo "Warning: Battery device or busctl unavailable."
+        fi
+    else
+        echo "UPower is not installed."
     fi
 fi
 
