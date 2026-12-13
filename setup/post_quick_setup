@@ -88,8 +88,8 @@ EOF
             echo
             echo "Working on Preserve Battery Health..."
             if BATTERY_INFO=$(upower -b); then
-                if grep -q 'charge-threshold-supported: yes' <<< "$BATTERY_INFO"; then
-                    if grep -q 'charge-threshold-enabled: yes' <<< "$BATTERY_INFO"; then
+                if grep -q 'charge-threshold-supported:    yes' <<< "$BATTERY_INFO"; then
+                    if grep -q 'charge-threshold-enabled:      yes' <<< "$BATTERY_INFO"; then
                         echo "Charge Threshold is already enabled."
                     else
                         echo "Activating Preserve Battery Health..."
