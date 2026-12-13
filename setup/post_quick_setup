@@ -54,7 +54,6 @@ EOF
 
     if $SUDO systemd-hwdb update; then
         echo "systemd-hwdb updated."
-
         if $SUDO udevadm trigger -v "/sys/class/power_supply/$BATTERY"; then
             echo "udevadm triggered successfully."
             echo "Battery charge limit setup completed."
@@ -64,9 +63,7 @@ EOF
         fi
     else
         echo "Warning: systemd-hwdb update failed. Skipping battery setup."
-    fi
-
-       
+    fi       
     echo
     echo "HWDB Configuration:"
 
@@ -77,7 +74,6 @@ EOF
     echo
     echo
     echo "Battery Information:"
-
     if command -v upower &>/dev/null; then
         if upower -b; then
             echo "Battery information retrieved."
@@ -91,16 +87,12 @@ EOF
         if [[ -n "$BATTERY_DEVICE" ]] && command -v busctl &>/dev/null; then
             echo
             echo "Working on Preserve Battery Health..."
-
             if BATTERY_INFO=$(upower -b); then
-
                 if grep -q 'charge-threshold-supported: yes' <<< "$BATTERY_INFO"; then
-
                     if grep -q 'charge-threshold-enabled: yes' <<< "$BATTERY_INFO"; then
                         echo "Charge Threshold is already enabled."
                     else
                         echo "Activating Preserve Battery Health..."
-
                          if busctl call --system \
                              org.freedesktop.UPower \
                              "$BATTERY_DEVICE" \
@@ -111,11 +103,9 @@ EOF
                             echo "Warning: Could not activate charge threshold."
                         fi
                     fi
-
                 else
                     echo "Charge Threshold is not supported. Skipping."
                 fi
-
             else
                 echo "Warning: Could not retrieve battery information."
             fi
