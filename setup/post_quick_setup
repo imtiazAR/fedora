@@ -90,17 +90,34 @@ EOF
 
         if [[ -n "$BATTERY_DEVICE" ]] && command -v busctl &>/dev/null; then
             echo
-            echo "Activating Preserve Battery Health..."
+            echo "Working on Preserve Battery Health..."
 
-            if busctl call --system \
-                org.freedesktop.UPower \
-                 "$BATTERY_DEVICE" \
-                org.freedesktop.UPower.Device \
-                EnableChargeThreshold b true; then
+            if BATTERY_INFO=$(upower -b); then
 
-                echo "Preserve Battery Health activated."
+                if grep -q 'charge-threshold-supported: yes' <<< "$BATTERY_INFO"; then
+
+                    if grep -q 'charge-threshold-enabled: yes' <<< "$BATTERY_INFO"; then
+                        echo "Charge Threshold is already enabled."
+                    else
+                        echo "Activating Preserve Battery Health..."
+
+                         if busctl call --system \
+                             org.freedesktop.UPower \
+                             "$BATTERY_DEVICE" \
+                            org.freedesktop.UPower.Device \
+                            EnableChargeThreshold b true; then
+                            echo "Preserve Battery Health activated."
+                        else
+                            echo "Warning: Could not activate charge threshold."
+                        fi
+                    fi
+
+                else
+                    echo "Charge Threshold is not supported. Skipping."
+                fi
+
             else
-                echo "Warning: Could not activate charge threshold."
+                echo "Warning: Could not retrieve battery information."
             fi
         else
             echo "Warning: Battery device or busctl unavailable."
