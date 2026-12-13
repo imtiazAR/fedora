@@ -21,7 +21,7 @@ echo " Configuring battery charge limits. "
 echo "=========================================================="
 
 HWDB_FILE="/etc/udev/hwdb.d/61-battery-local.hwdb"
-BATTERY=$(find /sys/class/power_supply -maxdepth 1 -type l -name 'BAT*' -printf '%f\n' | head -n1)
+BATTERY=$(find /sys/class/power_supply -maxdepth 1 -type l -name 'BAT*' -printf '%f\n' -quit)
 
 if [[ -z "$BATTERY" ]]; then
     echo "No battery found. Skipping battery setup."
@@ -32,9 +32,12 @@ else
     echo
     $SUDO mkdir -p /etc/udev/hwdb.d
     $SUDO tee "$HWDB_FILE" >/dev/null <<'EOF'
-# To add local overrides, create a new file
+# Fedora's default UPower battery HWDB rules:
+# /usr/lib/udev/hwdb.d/60-upower-battery.hwdb
+#
+# Local overrides should be placed in:
 # /etc/udev/hwdb.d/61-battery-local.hwdb
-# /usr/lib/udev/hwdb.d/60-upower-battery.hwdb << main file
+#
 # and add your rules there. To load the new rules execute (as root):
 # systemd-hwdb update
 # udevadm trigger -v /sys/class/power_supply/BAT
@@ -76,7 +79,12 @@ EOF
     echo "Battery Information:"
 
     if command -v upower &>/dev/null; then
-        upower -b
+        if upower -b; then
+            echo "Battery information retrieved."
+            echo
+        else
+            echo "Warning: Could not retrieve battery information."
+        fi
 
         BATTERY_DEVICE=$(upower -e | grep -m1 '/battery_' || true)
 
@@ -86,7 +94,7 @@ EOF
 
             if busctl call --system \
                 org.freedesktop.UPower \
-                "$BATTERY_DEVICE" \
+                 "$BATTERY_DEVICE" \
                 org.freedesktop.UPower.Device \
                 EnableChargeThreshold b true; then
 
