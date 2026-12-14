@@ -54,16 +54,22 @@ EOF
 
     if $SUDO systemd-hwdb update; then
         echo "systemd-hwdb updated."
+
         if $SUDO udevadm trigger -v "/sys/class/power_supply/$BATTERY"; then
             echo "udevadm triggered successfully."
-            echo "Battery charge limit setup completed."
-            echo
+            if $SUDO systemctl restart upower.service; then
+                echo "UPower restarted successfully."
+                echo "Battery charge limit setup completed."
+            else
+                echo "Warning: Could not restart UPower."
+            fi
         else
             echo "Warning: udevadm trigger failed. Continuing..."
         fi
     else
         echo "Warning: systemd-hwdb update failed. Skipping battery setup."
-    fi       
+    fi      
+
     echo
     echo "HWDB Configuration:"
 
