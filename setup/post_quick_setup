@@ -357,7 +357,8 @@ gsettings set org.gnome.desktop.interface show-battery-percentage true
 
 # Input Sources
 gsettings set org.gnome.desktop.input-sources sources \
-    "[('xkb', 'us'), ('ibus', 'm17n:bn:khipro')]"
+    "[('xkb', 'us'), ('ibus', 'm17n:bn:khipro-classic')]"
+#    [('xkb', 'us'), ('ibus', 'm17n:bn:khipro-classic'), ('ibus', 'm17n:bn:khipro-dark')]
 
 
 # Input Source Shortcuts
