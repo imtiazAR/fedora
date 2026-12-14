@@ -295,15 +295,10 @@ echo
 
 echo "Installing mandatory apps."
 echo
-
-$SUDO dnf install -y gnome-extensions-app
-$SUDO dnf install -y gnome-tweaks
-
-echo
 echo
 
 $SUDO dnf config-manager setopt google-chrome.enabled=1
-$SUDO dnf install -y google-chrome-stable
+$SUDO dnf install -y google-chrome-stable gnome-tweaks gnome-extensions-app peazip-qt6
 
 echo
 echo
