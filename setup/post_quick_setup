@@ -2,11 +2,25 @@
 
 set -euo pipefail
 
-if (( EUID != 0 )); then
-    SUDO="sudo"
-else
-    SUDO=""
+if (( EUID == 0 )); then
+    echo "Error: Do not run this script as root."
+    echo "Please run it as a normal user."
+    exit 1
 fi
+
+if ! command -v sudo &>/dev/null; then
+    echo "Error: sudo is not installed."
+    echo
+    echo "To install sudo, follow these steps:"
+    echo "1. Switch to the root account: su -"
+    echo "2. Enter the root password."
+    echo "3. Install sudo: dnf install sudo -y"
+    echo "4. Return to your normal user: exit"
+    echo "5. Run this script again."
+    exit 1
+fi
+
+SUDO="sudo"
 
 echo "=================================="
 echo " Fedora Post Install"
@@ -408,6 +422,70 @@ gsettings set org.gnome.shell.keybindings screenshot "['Print']"
 gsettings set org.gnome.shell.keybindings screenshot-window "['<Alt>s']"
 gsettings set org.gnome.shell.keybindings show-screenshot-ui "['<Shift><Super>s']"
 gsettings set org.gnome.shell.keybindings toggle-message-tray "@as []"
+
+
+# ==========================================
+# GNOME APP GRID LAYOUT
+# ==========================================
+
+APP_FOLDERS="org.gnome.desktop.app-folders"
+FOLDER_SCHEMA="org.gnome.desktop.app-folders.folder"
+APP_PICKER="org.gnome.shell"
+
+# Folder IDs
+OFFICE="6a3ed5f1-9833-4dff-8bb5-07baffc79ebf"
+DOCUMENTATION="c5e73535-f9f5-4b89-9656-908542e2d535"
+ACCESSORIES="60ad3d35-a110-4c63-b929-5d693da843be"
+PORTABLE="54082e2f-2200-475a-adbf-30e54a4d58f9"
+
+# Create folder list
+gsettings set "$APP_FOLDERS" folder-children \
+"['System', 'Utilities', '$ACCESSORIES', '$OFFICE', '$DOCUMENTATION', '$PORTABLE']"
+
+# System Folder
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/System/" apps \
+"['org.gnome.baobab.desktop', 'org.gnome.DiskUtility.desktop', 'org.gnome.Logs.desktop', 'org.freedesktop.MalcontentControl.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.Settings.desktop']"
+
+# Utilities Folder
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/Utilities/" apps \
+"['org.gnome.Decibels.desktop', 'org.gnome.Connections.desktop', 'org.gnome.Papers.desktop', 'org.gnome.font-viewer.desktop', 'org.gnome.Loupe.desktop', 'org.gnome.Characters.desktop', 'org.gnome.Calendar.desktop']"
+
+# Accessories Folder
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$ACCESSORIES/" name 'Accessories'
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$ACCESSORIES/" translate false
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$ACCESSORIES/" apps \
+"['org.gnome.clocks.desktop', 'org.gnome.Maps.desktop', 'org.gnome.Weather.desktop', 'org.gnome.Showtime.desktop', 'org.gnome.Snapshot.desktop', 'org.gnome.tweaks.desktop', 'mpv.desktop']"
+
+# Office Folder
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$OFFICE/" name 'Office'
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$OFFICE/" translate false
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$OFFICE/" apps \
+"['libreoffice-impress.desktop', 'libreoffice-calc.desktop', 'libreoffice-writer.desktop']"
+
+# Documentation Folder
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$DOCUMENTATION/" name 'Documentation'
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$DOCUMENTATION/" translate false
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$DOCUMENTATION/" apps \
+"['org.gnome.Tour.desktop', 'org.gnome.Yelp.desktop']"
+
+# Portable Apps Folder
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$PORTABLE/" name 'Portable Apps'
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$PORTABLE/" translate false
+
+gsettings set "$FOLDER_SCHEMA:/org/gnome/desktop/app-folders/folders/$PORTABLE/" apps \
+"['chrome-kippjfofjhjlffjecoapiogbkgbpmgej-Default.desktop', 'signal.desktop']"
+
+# App Grid Position
+gsettings set "$APP_PICKER" app-picker-layout \
+"[{'$PORTABLE': <{'position': <0>}>, '$ACCESSORIES': <{'position': <1>}>, 'Utilities': <{'position': <2>}>, 'System': <{'position': <3>}>, '$OFFICE': <{'position': <4>}>, '$DOCUMENTATION': <{'position': <5>}>, 'brave-browser.desktop': <{'position': <6>}>}]"
+
 
 # ============================================================
 # Custom Shortcut
