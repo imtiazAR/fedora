@@ -361,7 +361,7 @@ gsettings set org.gnome.software download-updates-notify false
 
 # Appearance
 gsettings set org.gnome.desktop.interface color-scheme "'prefer-dark'"
-gsettings set org.gnome.desktop.interface accent-color "'green'"
+gsettings set org.gnome.desktop.interface accent-color "'teal'"
 
 
 
